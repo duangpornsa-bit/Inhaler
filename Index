@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121735">
+<title>นักบินพ่นยา</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Prompt:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  color-scheme:dark;
+  --text:#f5f7ff;
+  --muted:#c4cce5;
+  --cyan:#65e5ff;
+  --green:#8aefbb;
+  --border:rgba(255,255,255,.18);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100svh;
+  font-family:Prompt,system-ui,sans-serif;
+  color:var(--text);
+  line-height:1.65;
+  background:
+    radial-gradient(circle at 0 0,#532690,transparent 50%),
+    radial-gradient(circle at 100% 30%,#155c99,transparent 50%),
+    #121735;
+}
+main{
+  max-width:760px;
+  margin:auto;
+  padding:20px 16px max(30px,env(safe-area-inset-bottom));
+}
+header{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+h1,h2,button,.bubble{font-family:Mali,Prompt,sans-serif}
+h1{margin:0;color:var(--cyan);font-size:clamp(1.8rem,5vw,2.5rem)}
+h2{margin:0 0 10px;font-size:1.35rem}
+p{margin:8px 0}
+.rocket{font-size:3rem}
+.sub,.note{color:var(--muted)}
+.sub{margin:0;font-size:.95rem}
+.note{font-size:.83rem}
+.card{
+  padding:18px;
+  margin-bottom:16px;
+  border:1px solid var(--border);
+  border-radius:24px;
+  background:rgba(255,255,255,.07);
+  box-shadow:0 12px 30px #0003;
+}
+.guide{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.dragon{font-size:3rem}
+.bubble{
+  flex:1;
+  background:#fff;
+  color:#28284e;
+  padding:14px;
+  border-radius:20px;
+  font-weight:700;
+}
+.camera{
+  position:relative;
+  aspect-ratio:4/3;
+  overflow:hidden;
+  border:2px solid var(--cyan);
+  border-radius:20px;
+  background:#10192a;
+}
+video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+video.mirror{transform:scaleX(-1)}
+.placeholder{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-content:center;
+  text-align:center;
+  padding:20px;
+  color:var(--muted);
+}
+.placeholder span{font-size:4rem}
+.badge{
+  position:absolute;
+  top:12px;
+  left:12px;
+  padding:5px 12px;
+  border-radius:99px;
+  background:#111a32e8;
+  color:var(--cyan);
+  font-size:.85rem;
+  border:1px solid var(--border);
+}
+.status{
+  margin-top:12px;
+  padding:12px;
+  border-radius:14px;
+  background:#0003;
+  overflow-wrap:anywhere;
+}
+.status.error{border:1px solid #ffb4b4;color:#ffe0e0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{
+  flex:1;
+  min-width:135px;
+  min-height:54px;
+  padding:12px 16px;
+  border:0;
+  border-radius:16px;
+  background:linear-gradient(120deg,#65e5ff,#b4a5ff);
+  color:#15213b;
+  font-size:1rem;
+  font-weight:700;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+button.secondary{
+  background:rgba(255,255,255,.07);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+button.confirm{background:linear-gradient(120deg,#8aefbb,#6bded3)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}
+[hidden]{display:none!important}
+.progress{
+  height:12px;
+  margin:16px 0;
+  overflow:hidden;
+  border-radius:99px;
+  background:#ffffff20;
+}
+.progress i{
+  display:block;
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#65e5ff,#c7a5ff,#ffe08a);
+  transition:width .2s;
+}
+.step-number{color:var(--cyan)}
+.timer{
+  text-align:center;
+  color:#ffe08a;
+  font-size:2.8rem;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.steps{
+  padding:0;
+  margin:0;
+  list-style:none;
+  display:grid;
+  gap:10px;
+}
+.steps li{
+  display:flex;
+  gap:12px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:16px;
+}
+.steps li.current{border-color:var(--cyan);background:#65e5ff12}
+.steps li.done{border-color:var(--green);background:#8aefbb12}
+.steps .emoji{font-size:1.6rem}
+.steps b{display:block}
+.steps small{color:var(--muted)}
+.result{text-align:center}
+.stars{font-size:3rem}
+.count{font-size:2rem;color:var(--green);font-weight:700}
+.result ul{display:inline-block;text-align:left;padding-left:22px}
+summary{cursor:pointer}
+details{margin-top:12px}
+@media(max-width:480px){
+  .card{padding:14px}
+  .dragon{font-size:2.3rem}
+  button{min-width:120px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+
+<body>
+<main>
+  <header>
+    <div class="rocket" aria-hidden="true">🚀</div>
+    <div>
+      <h1>นักบินพ่นยา</h1>
+      <p class="sub">ฝึกทีละขั้น ทำครบรับดาว ⭐</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="guide">
+      <div class="dragon" aria-hidden="true">🐲</div>
+      <div class="bubble" id="bubble">
+        พร้อมแล้วเลือกเริ่มใช้กล้อง หรือฝึกไม่ใช้กล้องได้เลย!
+      </div>
+    </div>
+
+    <div class="camera">
+      <video id="video" autoplay playsinline muted></video>
+
+      <div class="placeholder" id="placeholder">
+        <span aria-hidden="true">📷</span>
+        <div>ใช้กล้องดูท่าทางระหว่างฝึก</div>
+        <small>หน้านี้ไม่บันทึกหรืออัปโหลดภาพกล้อง</small>
+      </div>
+
+      <div class="badge" id="badge">กล้องปิดอยู่</div>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite">
+      เลือกวิธีฝึกด้านล่างเพื่อเริ่มต้น
+    </div>
+
+    <div class="row">
+      <button id="cameraButton" type="button">📷 เริ่มใช้กล้อง</button>
+      <button id="manualButton" type="button" class="secondary">
+        🎮 ฝึกไม่ใช้กล้อง
+      </button>
+    </div>
+
+    <div class="row">
+      <button id="switchButton" type="button" class="secondary" hidden>
+        🔄 สลับกล้อง
+      </button>
+      <button id="stopButton" type="button" class="secondary" hidden>
+        ⏹ ปิดกล้อง
+      </button>
+    </div>
+
+    <details id="help" hidden>
+      <summary>วิธีแก้เมื่อเปิดกล้องไม่ได้</summary>
+      <ol class="note">
+        <li>เปิดลิงก์จาก GitHub Pages → Visit site โดยตรงใน Safari</li>
+        <li>ไม่เปิดผ่านหน้าดูโค้ด GitHub หรือกรอบฝังใน Canva</li>
+        <li>
+          แตะเมนูข้างช่องที่อยู่เว็บ → การตั้งค่าเว็บไซต์
+          → กล้อง → อนุญาต
+        </li>
+        <li>ปิดแอปอื่นที่กำลังใช้กล้อง แล้วลองใหม่</li>
+      </ol>
+      <p class="note" id="errorDetail"></p>
+    </details>
+
+    <p class="note">
+      กล้องใช้ดูท่าทางเท่านั้น ระบบไม่ตรวจเทคนิคการพ่นยาอัตโนมัติ
+    </p>
+  </section>
+
+  <section class="card">
+    <div class="row" style="margin-top:0">
+      <button id="voiceButton" type="button" class="secondary">
+        🔊 เสียงสอน: เปิด
+      </button>
+      <button id="repeatButton" type="button" class="secondary">
+        🔁 ฟังขั้นนี้ซ้ำ
+      </button>
+    </div>
+    <p class="note">เสียงภาษาไทยขึ้นอยู่กับเสียงที่ติดตั้งในอุปกรณ์</p>
+  </section>
+
+  <section class="card" id="training" hidden>
+    <div class="step-number" id="stepNumber"></div>
+    <h2 id="stepTitle"></h2>
+    <p id="stepDescription"></p>
+
+    <div
+      class="progress"
+      id="progress"
+      role="progressbar"
+      aria-label="จำนวนขั้นที่ฝึกครบ"
+      aria-valuemin="0"
+      aria-valuemax="6"
+      aria-valuenow="0"
+    ><i id="progressFill"></i></div>
+
+    <div class="timer" id="timer"></div>
+    <p class="note" id="timerNote"></p>
+
+    <div class="row">
+      <button id="timerButton" type="button" class="secondary" hidden>
+        ⏱ เริ่มจับเวลา
+      </button>
+      <button id="confirmButton" type="button" class="confirm">
+        ฉันฝึกขั้นนี้แล้ว ✓
+      </button>
+    </div>
+
+    <div class="row">
+      <button id="restartButton" type="button" class="secondary">
+        ↩ เริ่มฝึกใหม่
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🗺️ ภารกิจ 6 ขั้น</h2>
+    <ol class="steps" id="stepList"></ol>
+  </section>
+
+  <section class="card result" id="result" hidden>
+    <div class="stars" aria-hidden="true">⭐ ⭐ ⭐</div>
+    <h2>ฝึกครบทุกภารกิจแล้ว!</h2>
+    <div class="count">6 / 6 ขั้น</div>
+    <p>เก่งมากที่ตั้งใจฝึกจนจบ 🎉</p>
+    <ul id="resultList"></ul>
+
+    <p class="note">
+      ดาวแสดงการฝึกครบขั้นตามที่ผู้ฝึกยืนยัน
+      ไม่ใช่คะแนนความถูกต้องของการใช้ยา
+    </p>
+
+    <div class="row">
+      <button id="againButton" type="button">🚀 ฝึกอีกครั้ง</button>
+    </div>
+  </section>
+
+  <footer class="card">
+    <p class="note">
+      ใช้ประกอบการฝึกตามคำแนะนำของบุคลากรสุขภาพ
+      ควรใช้อุปกรณ์สาธิต ไม่กดยาจริงซ้ำเพื่อสะสมดาว
+      ให้พยาบาลหรือเภสัชกรตรวจสอบเทคนิคให้ตรงกับอุปกรณ์ที่ใช้
+    </p>
+    <p class="note">
+      เวอร์ชันนี้ไม่ส่งผลการฝึกหรือข้อมูลส่วนบุคคลไปยังเซิร์ฟเวอร์
+    </p>
+  </footer>
+</main>
+
+<script>
+'use strict';
+
+const STEPS = [
+  {
+    icon:'🧴',
+    title:'เขย่ากระบอกยา',
+    text:'ถือหลอดพ่นยาในแนวตั้ง เขย่ากระบอกยา 4–5 ครั้งก่อนใช้งาน',
+    hint:'ถืออุปกรณ์สาธิตให้มั่น แล้วฝึกเขย่าตามคำแนะนำ',
+    seconds:0
+  },
+  {
+    icon:'🌬️',
+    title:'หายใจออก',
+    text:'หายใจออกทางปากให้สุดเต็มที่',
+    hint:'ฝึกหายใจออกตามคำแนะนำ แล้วกดยืนยัน',
+    seconds:0
+  },
+  {
+    icon:'📏',
+    title:'ถือกระบอกยาห่างปาก',
+    text:'ถือกระบอกยาให้ห่างจากปากประมาณ 2 นิ้วมือ',
+    hint:'ฝึกจัดตำแหน่งอุปกรณ์ตามคำแนะนำของผู้สอน',
+    seconds:0
+  },
+  {
+    icon:'💨',
+    title:'กดและหายใจเข้า',
+    text:'กดกระบอกยา 1 ครั้ง พร้อมกับหายใจเข้าช้า ๆ และลึก ๆ',
+    hint:'ฝึกจังหวะกับอุปกรณ์สาธิต ไม่กดยาจริงซ้ำระหว่างเล่นเกม',
+    seconds:0
+  },
+  {
+    icon:'🤐',
+    title:'ปิดปากและกลั้นหายใจ',
+    text:'ปิดปากและกลั้นลมหายใจประมาณ 10 วินาที',
+    hint:'กดจับเวลาเมื่อพร้อม สามารถหยุดเวลาได้ทุกเมื่อ',
+    seconds:10
+  },
+  {
+    icon:'😮‍💨',
+    title:'หายใจออกช้า ๆ',
+    text:'เมื่อครบเวลาแล้วให้หายใจออกช้า ๆ ทางปากหรือทางจมูก ' +
+         'หากต้องการใช้ยาซ้ำ ควรใช้หลังจากสูดยาครั้งแรกไปแล้วประมาณ 1–2 นาที',
+    hint:'ขั้นสุดท้ายแล้ว เมื่อฝึกเสร็จให้กดยืนยันได้เลย!',
+    seconds:0
+  }
+];
+
+const $ = id => document.getElementById(id);
+
+const state = {
+  step:0,
+  active:false,
+  completed:[],
+  voice:true,
+  stream:null,
+  facing:'user',
+  opening:false,
+  request:0,
+  timer:null,
+  deadline:0
+};
+
+function status(text, error=false){
+  $('status').textContent=text;
+  $('status').classList.toggle('error',error);
+}
+
+function silence(){
+  if('speechSynthesis' in window){
+    speechSynthesis.cancel();
+  }
+}
+
+function speak(text){
+  if(!state.voice || !('speechSynthesis' in window)) return;
+
+  try{
+    silence();
+
+    const utterance=new SpeechSynthesisUtterance(text);
+    utterance.lang='th-TH';
+    utterance.rate=.85;
+
+    const thaiVoice=speechSynthesis.getVoices().find(
+      voice=>voice.lang.toLowerCase().startsWith('th')
+    );
+
+    if(thaiVoice) utterance.voice=thaiVoice;
+    speechSynthesis.speak(utterance);
+  }catch(error){
+    console.info('Speech unavailable',error);
+  }
+}
+
+function stopTimer(){
+  if(state.timer!==null){
+    clearInterval(state.timer);
+    state.timer=null;
+  }
+}
+
+function renderList(){
+  $('stepList').replaceChildren();
+
+  STEPS.forEach((step,index)=>{
+    const item=document.createElement('li');
+
+    if(state.completed[index]){
+      item.className='done';
+    }else if(state.active && index===state.step){
+      item.className='current';
+    }
+
+    const icon=document.createElement('div');
+    icon.className='emoji';
+    icon.textContent=state.completed[index]?'⭐':step.icon;
+
+    const content=document.createElement('div');
+    const title=document.createElement('b');
+    const description=document.createElement('small');
+
+    title.textContent=`${index+1}. ${step.title}`;
+    description.textContent=step.text;
+
+    content.append(title,description);
+    item.append(icon,content);
+    $('stepList').append(item);
+  });
+}
+
+function renderStep(){
+  stopTimer();
+
+  const step=STEPS[state.step];
+  if(!step) return;
+
+  $('training').hidden=false;
+  $('result').hidden=true;
+  $('stepNumber').textContent=`ภารกิจ ${state.step+1} จาก 6`;
+  $('stepTitle').textContent=`${step.icon} ${step.title}`;
+  $('stepDescription').textContent=step.text;
+  $('bubble').textContent=step.hint;
+
+  $('progressFill').style.width=`${state.step/6*100}%`;
+  $('progress').setAttribute('aria-valuenow',String(state.step));
+
+  $('timer').textContent=step.seconds?`${step.seconds} วินาที`:'';
+  $('timerButton').hidden=!step.seconds;
+  $('timerButton').textContent='⏱ เริ่มจับเวลา';
+
+  $('timerNote').textContent=step.seconds
+    ?'เวลาเป็นเพียงตัวช่วยฝึก ระบบไม่ตรวจว่ากลั้นหายใจจริง'
+    :'ฝึกตามคำแนะนำ แล้วกด “ฉันฝึกขั้นนี้แล้ว”';
+
+  renderList();
+  speak(`ขั้นที่ ${state.step+1} ${step.title} ${step.text}`);
+}
+
+function begin(){
+  stopTimer();
+  silence();
+
+  state.step=0;
+  state.active=true;
+  state.completed=[];
+
+  renderStep();
+}
+
+function toggleTimer(){
+  const step=STEPS[state.step];
+  if(!state.active || !step || !step.seconds) return;
+
+  if(state.timer!==null){
+    stopTimer();
+    $('timerButton').textContent='⏱ เริ่มจับเวลาใหม่';
+    $('timerNote').textContent='หยุดเวลาแล้ว กดเริ่มใหม่เมื่อพร้อม';
+    return;
+  }
+
+  silence();
+  state.deadline=performance.now()+step.seconds*1000;
+
+  $('timerButton').textContent='⏸ หยุดจับเวลา';
+  $('timerNote').textContent='สามารถหยุดเวลาได้ทุกเมื่อ';
+
+  function tick(){
+    const remaining=Math.max(
+      0,
+      Math.ceil((state.deadline-performance.now())/1000)
+    );
+
+    $('timer').textContent=`${remaining} วินาที`;
+
+    if(remaining===0){
+      stopTimer();
+      $('timer').textContent='ครบเวลาแล้ว ✓';
+      $('timerButton').textContent='⏱ จับเวลาอีกครั้ง';
+      $('bubble').textContent='ครบเวลาแล้ว เมื่อฝึกเสร็จให้กดยืนยัน';
+      speak('ครบเวลาแล้ว เมื่อฝึกเสร็จให้กดยืนยัน');
+    }
+  }
+
+  state.timer=setInterval(tick,100);
+  tick();
+}
+
+function confirmStep(){
+  if(!state.active) return;
+
+  stopTimer();
+  silence();
+
+  state.completed[state.step]=true;
+  state.step++;
+
+  if(state.step===STEPS.length){
+    finish();
+  }else{
+    renderStep();
+  }
+}
+
+function finish(){
+  state.active=false;
+
+  $('training').hidden=true;
+  $('result').hidden=false;
+  $('bubble').textContent='เยี่ยมเลย! ฝึกครบทั้ง 6 ขั้นแล้ว ⭐';
+  $('progressFill').style.width='100%';
+  $('progress').setAttribute('aria-valuenow','6');
+
+  $('resultList').replaceChildren();
+
+  STEPS.forEach(step=>{
+    const item=document.createElement('li');
+    item.textContent=`✓ ${step.title}`;
+    $('resultList').append(item);
+  });
+
+  renderList();
+  releaseCamera();
+
+  $('badge').textContent='ฝึกเสร็จแล้ว · กล้องปิด';
+  status('ฝึกครบ 6 ขั้นแล้ว สามารถกดฝึกอีกครั้งได้');
+  speak('ฝึกครบหกขั้นแล้ว เก่งมากที่ตั้งใจฝึกจนจบ');
+
+  $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function stopStream(stream){
+  if(stream){
+    stream.getTracks().forEach(track=>track.stop());
+  }
+}
+
+function updateCameraButtons(){
+  const live=Boolean(state.stream);
+
+  $('cameraButton').disabled=state.opening || live;
+  $('cameraButton').textContent=state.opening
+    ?'⏳ กำลังเปิดกล้อง...'
+    :live?'📷 กล้องเปิดแล้ว':'📷 เริ่มใช้กล้อง';
+
+  $('switchButton').hidden=!live;
+  $('stopButton').hidden=!live;
+  $('switchButton').disabled=state.opening;
+  $('placeholder').hidden=live;
+}
+
+function releaseCamera(){
+  state.request++;
+  state.opening=false;
+
+  stopStream(state.stream);
+  state.stream=null;
+
+  $('video').pause();
+  $('video').srcObject=null;
+
+  updateCameraButtons();
+}
+
+function cameraError(message,detail=''){
+  status(message,true);
+  $('badge').textContent='เปิดกล้องไม่ได้';
+  $('help').hidden=false;
+  $('help').open=true;
+  $('errorDetail').textContent=detail;
+  $('bubble').textContent='ยังฝึกต่อได้ด้วยปุ่ม “ฝึกไม่ใช้กล้อง”';
+}
+
+function policyAllowsCamera(){
+  try{
+    const policy=document.permissionsPolicy || document.featurePolicy;
+
+    if(policy && typeof policy.allowsFeature==='function'){
+      return policy.allowsFeature('camera');
+    }
+  }catch(error){
+    console.info('Cannot inspect camera policy',error);
+  }
+
+  return true;
+}
+
+async function openCamera(facing='user'){
+  if(state.opening) return;
+
+  releaseCamera();
+  $('help').hidden=true;
+  $('help').open=false;
+
+  if(!window.isSecureContext){
+    cameraError(
+      'ต้องเปิดผ่านเว็บ HTTPS เช่นลิงก์จาก GitHub Pages',
+      'Secure context: false'
+    );
+    return;
+  }
+
+  if(!navigator.mediaDevices?.getUserMedia){
+    cameraError(
+      'หน้านี้เรียกใช้กล้องไม่ได้ กรุณาเปิดลิงก์เกมโดยตรงใน Safari',
+      'ไม่พบ getUserMedia'
+    );
+    return;
+  }
+
+  if(!policyAllowsCamera()){
+    cameraError(
+      'กรอบที่ฝังเกมไม่อนุญาตใช้กล้อง '+
+      'กรุณาเปิดลิงก์ GitHub Pages โดยตรง แทนการเปิดในกรอบ Canva',
+      'Camera blocked by Permissions Policy'
+    );
+    return;
+  }
+
+  const request=++state.request;
+  let candidate=null;
+
+  state.opening=true;
+  updateCameraButtons();
+  $('badge').textContent='กำลังเปิดกล้อง...';
+  status('กำลังขอใช้กล้อง เมื่อมีหน้าต่างถามให้เลือก “อนุญาต”');
+
+  try{
+    candidate=await navigator.mediaDevices.getUserMedia({
+      video:{
+        facingMode:{ideal:facing},
+        width:{ideal:640},
+        height:{ideal:480}
+      },
+      audio:false
+    });
+
+    if(request!==state.request){
+      stopStream(candidate);
+      return;
+    }
+
+    const video=$('video');
+    video.muted=true;
+    video.playsInline=true;
+    video.srcObject=candidate;
+
+    await video.play();
+
+    if(request!==state.request){
+      stopStream(candidate);
+      return;
+    }
+
+    state.stream=candidate;
+
+    const track=candidate.getVideoTracks()[0];
+    const settings=track.getSettings();
+
+    state.facing=settings.facingMode || facing;
+    video.classList.toggle('mirror',state.facing==='user');
+
+    track.addEventListener('ended',()=>{
+      if(state.stream!==candidate) return;
+
+      releaseCamera();
+      $('badge').textContent='กล้องหยุดทำงาน';
+      status('กล้องหยุดทำงาน กดเริ่มใช้กล้องเพื่อเปิดอีกครั้ง');
+    });
+
+    $('badge').textContent=state.facing==='environment'
+      ?'กล้องหลังพร้อม'
+      :'กล้องหน้าพร้อม';
+
+    status('เปิดกล้องแล้ว จัดท่าให้เห็นตัวคุณและอุปกรณ์');
+
+    if(!state.active) begin();
+
+  }catch(error){
+    stopStream(candidate);
+
+    if(request!==state.request) return;
+
+    releaseCamera();
+
+    const messages={
+      NotAllowedError:
+        'ไม่ได้รับอนุญาตใช้กล้อง หรือหน้าเว็บจำกัดสิทธิ์ '+
+        'ตรวจสิทธิ์ใน Safari และเปิดลิงก์ GitHub Pages โดยตรง',
+      NotFoundError:
+        'ไม่พบกล้องบนอุปกรณ์นี้ ใช้โหมดไม่ใช้กล้องได้',
+      NotReadableError:
+        'กล้องอาจถูกใช้งานอยู่ ปิดแอปอื่นที่ใช้กล้องแล้วลองใหม่',
+      OverconstrainedError:
+        'กล้องไม่รองรับการตั้งค่าที่ร้องขอ',
+      AbortError:
+        'การเปิดกล้องถูกยกเลิก กรุณาลองใหม่',
+      SecurityError:
+        'การตั้งค่าความปลอดภัยไม่อนุญาตให้หน้านี้ใช้กล้อง'
+    };
+
+    cameraError(
+      messages[error.name] || 'เปิดกล้องไม่สำเร็จ กรุณาลองใหม่',
+      `${error.name || 'Error'}: ${error.message || ''}`
+    );
+
+  }finally{
+    if(request===state.request){
+      state.opening=false;
+      updateCameraButtons();
+    }
+  }
+}
+
+$('cameraButton').addEventListener('click',()=>{
+  openCamera(state.facing);
+});
+
+$('switchButton').addEventListener('click',()=>{
+  openCamera(state.facing==='user'?'environment':'user');
+});
+
+$('stopButton').addEventListener('click',()=>{
+  releaseCamera();
+  $('badge').textContent='โหมดไม่ใช้กล้อง';
+  status('ปิดกล้องแล้ว สามารถฝึกต่อได้');
+});
+
+$('manualButton').addEventListener('click',()=>{
+  releaseCamera();
+  $('help').hidden=true;
+  $('badge').textContent='โหมดไม่ใช้กล้อง';
+  status('ฝึกตามคำแนะนำ แล้วกดยืนยันทีละขั้น');
+
+  if(!state.active) begin();
+});
+
+$('timerButton').addEventListener('click',toggleTimer);
+$('confirmButton').addEventListener('click',confirmStep);
+$('restartButton').addEventListener('click',begin);
+$('againButton').addEventListener('click',begin);
+
+$('repeatButton').addEventListener('click',()=>{
+  const step=STEPS[state.step];
+
+  if(state.active && step){
+    speak(`ขั้นที่ ${state.step+1} ${step.title} ${step.text}`);
+  }else{
+    speak('เลือกเริ่มใช้กล้อง หรือฝึกไม่ใช้กล้อง เพื่อเริ่มภารกิจ');
+  }
+});
+
+$('voiceButton').addEventListener('click',()=>{
+  state.voice=!state.voice;
+
+  $('voiceButton').textContent=state.voice
+    ?'🔊 เสียงสอน: เปิด'
+    :'🔇 เสียงสอน: ปิด';
+
+  if(!state.voice) silence();
+});
+
+function pauseWhenLeaving(){
+  const usedCamera=Boolean(state.stream) || state.opening;
+  const timed=state.timer!==null;
+
+  releaseCamera();
+  stopTimer();
+  silence();
+
+  if(timed && state.active){
+    $('timerButton').textContent='⏱ เริ่มจับเวลาใหม่';
+    $('timerNote').textContent=
+      'หยุดเวลาเมื่อออกจากหน้าเกม กดเริ่มใหม่เมื่อพร้อม';
+  }
+
+  if(usedCamera){
+    $('badge').textContent='กล้องปิดอยู่';
+    status('ปิดกล้องเมื่อออกจากหน้าเกม กดเริ่มใช้กล้องเพื่อเปิดใหม่');
+  }
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) pauseWhenLeaving();
+});
+
+window.addEventListener('pagehide',pauseWhenLeaving);
+
+renderList();
+updateCameraButtons();
+</script>
+</body>
+</html>
